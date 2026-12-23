@@ -18,9 +18,7 @@
 
 ## Repository State
 
-The GitHub repository at https://github.com/MedaAbhinav/DiscountBridge is **completely empty** — no commits have been pushed. The entire codebase exists only on the development machine at `D:\DiscountBridge`. There are also two empty clones on the Desktop (`C:\Users\abhin\Desktop\DiscountBridge` and `C:\Users\abhin\Desktop\discountbridge`) that contain only a `.git` directory and no code.
-
-**All work must be committed and pushed from `D:\DiscountBridge` before this machine is shut down.**
+The GitHub repository at https://github.com/MedaAbhinav/DiscountBridge has the initial commit `d35977e` ("Phase 1 foundation and developer handover documentation") pushed on `main`. Current local workspace path on this machine: `d:\Discount Bridge\DiscountBridge`.
 
 ---
 
@@ -43,12 +41,12 @@ Runtime status: **unverified** (no PostgreSQL available during development).
 
 | Item | Verification |
 |------|-------------|
-| `npm run dev` → http://localhost:5173 | HTTP 200, DiscountBridge HTML confirmed |
-| `npm run build` | Succeeds, produces 296 KB JS + 31 KB CSS |
 | `npx tsc --noEmit` | 0 TypeScript errors |
-| `mvn compile` | 0 Java compilation errors |
-| `mvn test-compile` | 0 compilation errors in test classes |
-| Landing page renders | Confirmed by HTTP check |
+| `npm run build` | Succeeds, produces 302.33 kB JS + 31.27 kB CSS |
+| `ResetPasswordPage.tsx` | Created and wired to `/reset-password` in `App.tsx` |
+| Portable Maven wrapper (`mvnw` / `mvnw.cmd`) | Regenerated via `mvn wrapper:wrapper -Dmaven=3.9.6` |
+| `mvn test -Dspring.profiles.active=test` | Compiles cleanly on JDK 24 (with Lombok 1.18.38 processor path) and passes `DiscountBridgeApplicationTests#contextLoads` (1/1) on H2 |
+| `npm run dev` → http://localhost:5173 | Previously verified HTTP 200 |
 
 ---
 
@@ -70,28 +68,10 @@ Runtime status: **unverified** (no PostgreSQL available during development).
 
 ## Known Issues — Must Fix Before Phase 2
 
-### Issue 1: mvnw.cmd contains a machine-specific path (BLOCKER)
+### Issue 1: mvnw.cmd contains a machine-specific path (FIXED)
 
-`backend/mvnw.cmd` hardcodes Abhinav's local Maven cache:
-```
-SET MVN_CMD=C:\Users\abhin\.m2\wrapper\dists\apache-maven-3.9.6-bin\3311e1d4\apache-maven-3.9.6\bin\mvn.cmd
-```
-
-**Fix for the next developer:**
-
-Option A — If Maven is installed globally on your machine:
-```
-mvn spring-boot:run
-```
-Just use `mvn` directly and ignore `mvnw.cmd`.
-
-Option B — Replace `mvnw.cmd` with a proper Maven Wrapper using:
-```bash
-mvn wrapper:wrapper -Dmaven=3.9.6
-```
-This generates proper `mvnw`, `mvnw.cmd`, and `.mvn/wrapper/maven-wrapper.jar` files.
-
-Option C — Update the path in `mvnw.cmd` to match your machine's Maven location.
+Regenerated portable `mvnw`, `mvnw.cmd`, and `.mvn/wrapper/maven-wrapper.properties` using `mvn wrapper:wrapper -Dmaven=3.9.6`.
+Also updated `backend/pom.xml` with `lombok.version=1.18.38` and an explicit `maven-compiler-plugin` `<annotationProcessorPaths>` block so compilation works on JDK 24 as well as JDK 21/22.
 
 ---
 
@@ -174,9 +154,9 @@ No actual email is sent. This is functional for development but must be replaced
 
 ---
 
-### Issue 6: ResetPasswordPage shares component with ForgotPasswordPage
+### Issue 6: ResetPasswordPage shares component with ForgotPasswordPage (FIXED)
 
-`/reset-password` renders `<ForgotPasswordPage />` instead of a dedicated component that reads the `?token=` query parameter from the URL. This means the password reset flow cannot be completed through the UI. A `ResetPasswordPage.tsx` needs to be created.
+Created dedicated `frontend/src/pages/auth/ResetPasswordPage.tsx` that reads `?token=` from URL search params, validates password strength and confirmation, calls `authApi.resetPassword(token, newPassword)`, and renders missing-token and success states. Updated `/reset-password` in `frontend/src/App.tsx` to use `<ResetPasswordPage />`.
 
 ---
 

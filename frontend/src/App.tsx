@@ -9,6 +9,7 @@ import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
+import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 import OnboardingPage from './pages/onboarding/OnboardingPage';
 import DashboardPage from './pages/dashboard/DashboardPage';
 import PlaceholderPage from './pages/PlaceholderPage';
@@ -40,7 +41,7 @@ export default function App() {
             <Route path="/forgot-password" element={
               <PublicOnlyRoute><ForgotPasswordPage /></PublicOnlyRoute>
             } />
-            <Route path="/reset-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
 
             {/* Onboarding — authenticated but no onboarding check */}
             <Route path="/onboarding" element={
