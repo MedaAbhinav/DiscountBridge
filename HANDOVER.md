@@ -26,7 +26,8 @@ The GitHub repository at https://github.com/MedaAbhinav/DiscountBridge has the i
 
 - **Phase 1 (code + H2 tests):** Security route fixes, real `GoogleIdTokenVerifier` + `GoogleSignInButton`, `EmailService` (SMTP + dev log fallback), `ProfilePage` + `PUT /api/auth/profile`, `ResetPasswordPage`, Axios 401 fix, `AuthIntegrationTest` (6/6 passing).
 - **Phase 2 (code + H2 tests):** Flyway `V5__create_cards_seed_data.sql` (`cards` + 25 demo users + 25 demo cards), `Bank`/`Card` entities & repos, `CardService`, `BankController`, `CardController`, `CardIntegrationTest` (4/4 passing), `MyCardsPage`, `CardSearchPage`, `BankCardVisual`, `CardFormModal`, `DeleteConfirmDialog`.
-- **Blocker remaining:** No `.env` / PostgreSQL credentials available on this machine — live Flyway `V1`–`V5` execution against PostgreSQL/Neon is still pending.
+- **Phase 3 (code + H2 tests):** Flyway `V6` & `V7` (`discount_requests`, `request_recipients`, `request_allocations`, `notifications`), `CommissionService` (70/20/10 BigDecimal split), `NotificationService` (DB + STOMP push), `MatchingService` (smart matching, atomic pessimistic-lock allocation, scheduled expiry), `RequestController`, `NotificationController`, `RequestAndMatchingIntegrationTest` (4/4 passing incl. concurrent accept test), `RaiseRequestPage`, `MyRequestsPage`, `IncomingRequestsPage`, `RequestDetailPage`, `NotificationsPage`, `NotificationBell`.
+- **Blocker remaining:** No `.env` / PostgreSQL credentials available on this machine — live Flyway `V1`–`V7` execution against PostgreSQL/Neon is still pending.
 
 ---
 

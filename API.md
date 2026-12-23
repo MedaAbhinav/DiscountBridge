@@ -29,6 +29,18 @@
 | DELETE /api/cards/:id | ✅ H2/MockMvc | 204 owner-only; 403 for non-owner; 404 if missing |
 | PATCH /api/cards/:id/availability | ✅ H2/MockMvc | 200 owner-only; 403 for non-owner |
 | GET /api/cards/search | ✅ H2/MockMvc | Filtered paginated search with `cardholderCount`, zero PII |
+| POST /api/requests/preview | ✅ H2/MockMvc | BigDecimal 70/20/10 split breakdown preview |
+| POST /api/requests | ✅ H2/MockMvc | 201; smart matches eligible cardholders & notifies via WebSocket |
+| GET /api/requests/my | ✅ H2/MockMvc | Customer's paginated requests |
+| GET /api/requests/incoming | ✅ H2/MockMvc | Cardholder's incoming matched requests |
+| GET /api/requests/:id | ✅ H2/MockMvc | Participant-only (403 for unrelated users) |
+| POST /api/requests/:id/accept | ✅ H2/MockMvc | Atomic pessimistic-lock allocation; 409 on race/expiry |
+| POST /api/requests/:id/decline | ✅ H2/MockMvc | Cardholder decline |
+| POST /api/requests/:id/cancel | ✅ H2/MockMvc | Customer cancel + recipient notifications |
+| GET /api/notifications | ✅ H2/MockMvc | Paginated notifications |
+| GET /api/notifications/unread-count | ✅ H2/MockMvc | Unread badge count |
+| PATCH /api/notifications/:id/read | ✅ H2/MockMvc | Owner-only (403 for non-owner) |
+| PATCH /api/notifications/read-all | ✅ H2/MockMvc | Bulk mark read |
 | POST /api/auth/register | ✅ H2/MockMvc | 201 + tokens; duplicate & mismatch tested (400) |
 | POST /api/auth/login | ✅ H2/MockMvc | 200 + tokens; bad password tested (401) |
 | POST /api/auth/google | ✅ H2/MockMvc | Real `GoogleIdTokenVerifier` wired; dev stub gated by `GOOGLE_ALLOW_DEV_TOKENS` |
@@ -271,7 +283,7 @@ Search available cards with zero cardholder PII (excludes `userId`, email, name,
 
 ---
 
-## Phase 3 Endpoints — Planned
+## Phase 3 Endpoints — Implemented (H2/MockMvc verified)
 
 ### POST /api/requests *(authenticated)*
 Create a discount request.

@@ -1,8 +1,8 @@
 # DiscountBridge — Development Progress
 
 **Last updated by:** Zishan Md (continuing from M. Abhinav)  
-**Date:** Phase 2 complete (Phase 1 & Phase 2 code + H2/MockMvc tests verified; live PostgreSQL/Neon verification pending DB credentials)  
-**Current phase:** Phase 2 — Card Management and Discovery (code & H2 tests complete; live PostgreSQL verification pending)
+**Date:** Phase 3 complete (Phases 1–3 code + H2/MockMvc tests verified; live PostgreSQL/Neon verification pending DB credentials)  
+**Current phase:** Phase 3 — Request, Smart Matching, Atomic Allocation & Notifications (code & H2 tests complete; live PostgreSQL verification pending)
 
 ---
 
@@ -137,7 +137,38 @@
 
 ---
 
-## Phase 3: Request and Matching ❌ Not started
+## Phase 3: Request and Matching ✅ (H2 verified; live PostgreSQL pending)
+
+### Database
+| Item | Status | Notes |
+|------|--------|-------|
+| Flyway V6 migration (`V6__create_requests_tables.sql`) | 🔨 | `discount_requests`, `request_recipients`, `request_allocations` (unique `request_id`). Not yet applied to live PostgreSQL. |
+| Flyway V7 migration (`V7__create_notifications.sql`) | 🔨 | `notifications` table + unread index. Not yet applied to live PostgreSQL. |
+
+### Backend
+| Item | Status | Notes |
+|------|--------|-------|
+| `DiscountRequest`, `RequestRecipient`, `RequestAllocation`, `Notification` entities | ✅ | JPA entities matching V6 & V7 |
+| Repositories with pessimistic lock | ✅ | `DiscountRequestRepository.findByIdForUpdate` (`PESSIMISTIC_WRITE`) |
+| `ConflictException` (409) | ✅ | Wired into `GlobalExceptionHandler` |
+| `CommissionService` | ✅ | BigDecimal 70/20/10 split (₹25,000 / ₹3,000 → ₹22,000 / ₹600 / ₹300 / ₹2,100 / ₹22,900 verified) |
+| `NotificationService` | ✅ | Persists notifications + pushes to STOMP `/user/{id}/queue/notifications` |
+| `MatchingService` | ✅ | Smart card matching (excludes own/paused/wrong-bank cards), atomic accept, decline, cancel, scheduled expiry |
+| `RequestController` (`/api/requests/*`) | ✅ | `/preview`, `POST /`, `/my`, `/incoming`, `/{id}`, `/{id}/accept`, `/{id}/decline`, `/{id}/cancel` |
+| `NotificationController` (`/api/notifications/*`) | ✅ | `GET /`, `/unread-count`, `PATCH /{id}/read`, `PATCH /read-all` |
+| `RequestAndMatchingIntegrationTest` | ✅ | 4/4 passed including multi-threaded simultaneous accept race-condition test |
+
+### Frontend
+| Item | Status | Notes |
+|------|--------|-------|
+| `api/requests.ts` & `api/notifications.ts` | ✅ | Typed Axios clients |
+| `NotificationContext` & `NotificationBell` | ✅ | Live unread badge in `AppLayout` header |
+| `StatusBadge` | ✅ | Consistent badges for all transaction/recipient statuses |
+| `RaiseRequestPage` (`/requests/raise`) | ✅ | Pre-fills `?bank=` & `?variant=` from search + live 70/20/10 cost preview |
+| `MyRequestsPage` (`/requests/my`) | ✅ | Customer list, status badges, cancel action |
+| `IncomingRequestsPage` (`/requests/incoming`) | ✅ | Cardholder view, commission highlight, accept/decline with 409 handling |
+| `RequestDetailPage` (`/requests/:id`) | ✅ | Financial breakdown, timeline, participant-safe actions |
+| `NotificationsPage` (`/notifications`) | ✅ | Read/unread list, mark read, mark all read, deep links |
 
 ---
 
@@ -162,8 +193,8 @@
 | Check | Command | Result |
 |-------|---------|--------|
 | Frontend TypeScript | `npx tsc --noEmit` | ✅ 0 errors |
-| Frontend production build | `npm run build` | ✅ Succeeds in 6.17s (338.60 kB JS, 42.29 kB CSS) |
+| Frontend production build | `npm run build` | ✅ Succeeds in 10.30s (371.30 kB JS, 45.37 kB CSS) |
 | Frontend dev server | `npm run dev` | ✅ http://localhost:5173 returns HTTP 200 (verified in Phase 1 handover) |
-| Backend Java compile | `mvn test -o -Dspring.profiles.active=test` | ✅ 0 errors (34 main + 3 test files, JDK 24 / release 21) |
-| Backend unit & integration tests | `mvn test -o -Dspring.profiles.active=test` | ✅ 11/11 passed (`AuthIntegrationTest` 6/6, `CardIntegrationTest` 4/4, `DiscountBridgeApplicationTests` 1/1) |
+| Backend Java compile | `mvn test -o -Dspring.profiles.active=test` | ✅ 0 errors (53 main + 4 test files, JDK 24 / release 21) |
+| Backend unit & integration tests | `mvn test -o -Dspring.profiles.active=test` | ✅ 15/15 passed (`AuthIntegrationTest` 6/6, `CardIntegrationTest` 4/4, `RequestAndMatchingIntegrationTest` 4/4, `DiscountBridgeApplicationTests` 1/1) |
 | Backend runtime (PostgreSQL) | `mvn spring-boot:run` | ❌ Not tested — PostgreSQL/Neon not yet configured |

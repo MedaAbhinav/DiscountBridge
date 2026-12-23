@@ -131,37 +131,39 @@
 
 ---
 
-## Phase 3: Request and Matching — NOT STARTED
+## Phase 3: Request and Matching — CODE COMPLETE (H2 VERIFIED; LIVE POSTGRESQL PENDING)
 
 ### Task 3.1 — Database schema
-- [ ] V6: discount_requests, request_recipients, request_allocations
-- [ ] V7: notifications
+- [~] V6: discount_requests, request_recipients, request_allocations (`V6__create_requests_tables.sql` — awaiting live PostgreSQL)
+- [~] V7: notifications (`V7__create_notifications.sql` — awaiting live PostgreSQL)
 
 ### Task 3.2 — Request backend
-- [ ] DiscountRequest entity, RequestRecipient, RequestAllocation
-- [ ] CommissionService — calculate breakdown using active CommissionSetting
-- [ ] MatchingService — findEligibleCardholders(), acceptRequest() with @Transactional pessimistic lock
-- [ ] RequestController:
-  - [ ] POST /api/requests
-  - [ ] GET /api/requests/my
-  - [ ] GET /api/requests/incoming
-  - [ ] POST /api/requests/:id/accept (atomic)
-  - [ ] POST /api/requests/:id/decline
-  - [ ] POST /api/requests/:id/cancel
+- [x] DiscountRequest entity, RequestRecipient, RequestAllocation
+- [x] CommissionService — BigDecimal 70/20/10 split calculation
+- [x] MatchingService — smart matching + atomic `acceptRequest()` with `@Transactional` pessimistic write lock
+- [x] RequestController:
+  - [x] POST /api/requests/preview
+  - [x] POST /api/requests
+  - [x] GET /api/requests/my
+  - [x] GET /api/requests/incoming
+  - [x] GET /api/requests/:id
+  - [x] POST /api/requests/:id/accept (atomic, 409 on race)
+  - [x] POST /api/requests/:id/decline
+  - [x] POST /api/requests/:id/cancel
 
 ### Task 3.3 — Notification system
-- [ ] Notification entity, NotificationRepository
-- [ ] NotificationService — create + dispatch via WebSocket
-- [ ] NotificationController — GET, PATCH read, PATCH read-all
-- [ ] WebSocket message dispatch in MatchingService
-- [ ] Frontend: NotificationBell with live unread count
-- [ ] Frontend: NotificationsPage
+- [x] Notification entity, NotificationRepository
+- [x] NotificationService — create + dispatch via WebSocket STOMP `/queue/notifications`
+- [x] NotificationController — GET, unread-count, PATCH read, PATCH read-all
+- [x] WebSocket message dispatch in MatchingService
+- [x] Frontend: NotificationBell with live unread count (`NotificationContext`)
+- [x] Frontend: NotificationsPage
 
 ### Task 3.4 — Request frontend
-- [ ] RaiseRequestPage — form + live cost breakdown preview
-- [ ] MyRequestsPage — list with status badges
-- [ ] IncomingRequestsPage — cardholder view, accept/decline
-- [ ] RequestDetailPage — full timeline
+- [x] RaiseRequestPage — form + live cost breakdown preview
+- [x] MyRequestsPage — list with status badges & cancel action
+- [x] IncomingRequestsPage — cardholder view, accept/decline with 409 handling
+- [x] RequestDetailPage — full timeline & cost breakdown
 
 ---
 

@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { NotificationProvider } from './contexts/NotificationContext';
 import ProtectedRoute, { PublicOnlyRoute } from './components/ui/ProtectedRoute';
 
 // Pages
@@ -15,13 +16,19 @@ import DashboardPage from './pages/dashboard/DashboardPage';
 import ProfilePage from './pages/profile/ProfilePage';
 import MyCardsPage from './pages/cards/MyCardsPage';
 import CardSearchPage from './pages/cards/CardSearchPage';
+import RaiseRequestPage from './pages/requests/RaiseRequestPage';
+import MyRequestsPage from './pages/requests/MyRequestsPage';
+import IncomingRequestsPage from './pages/requests/IncomingRequestsPage';
+import RequestDetailPage from './pages/requests/RequestDetailPage';
+import NotificationsPage from './pages/notifications/NotificationsPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 
 export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <BrowserRouter>
+        <NotificationProvider>
+          <BrowserRouter>
           <Toaster
             position="top-right"
             toastOptions={{
@@ -69,17 +76,22 @@ export default function App() {
             } />
             <Route path="/requests/raise" element={
               <ProtectedRoute>
-                <PlaceholderPage title="Raise Request" description="Submit a discount request." phase="Phase 3" />
+                <RaiseRequestPage />
               </ProtectedRoute>
             } />
             <Route path="/requests/my" element={
               <ProtectedRoute>
-                <PlaceholderPage title="My Requests" description="Your submitted requests." phase="Phase 3" />
+                <MyRequestsPage />
               </ProtectedRoute>
             } />
             <Route path="/requests/incoming" element={
               <ProtectedRoute>
-                <PlaceholderPage title="Incoming Requests" description="Requests matching your cards." phase="Phase 3" />
+                <IncomingRequestsPage />
+              </ProtectedRoute>
+            } />
+            <Route path="/requests/:id" element={
+              <ProtectedRoute>
+                <RequestDetailPage />
               </ProtectedRoute>
             } />
             <Route path="/transactions" element={
@@ -94,7 +106,7 @@ export default function App() {
             } />
             <Route path="/notifications" element={
               <ProtectedRoute>
-                <PlaceholderPage title="Notifications" description="All your notifications." phase="Phase 3" />
+                <NotificationsPage />
               </ProtectedRoute>
             } />
             <Route path="/profile" element={
@@ -132,6 +144,7 @@ export default function App() {
             } />
           </Routes>
         </BrowserRouter>
+        </NotificationProvider>
       </AuthProvider>
     </ThemeProvider>
   );

@@ -135,16 +135,44 @@ export interface CardSearchParams {
   size?: number;
 }
 
+export interface CommissionBreakdown {
+  originalPrice: number;
+  bankDiscount: number;
+  discountedPrice: number;
+  cardholderCommission: number;
+  platformCommission: number;
+  totalPayable: number;
+  customerNetSavings: number;
+  customerSavingsPct: number;
+  cardholderCommissionPct: number;
+  platformCommissionPct: number;
+}
+
+export interface CreateDiscountRequestPayload {
+  platform: string;
+  productName: string;
+  productUrl?: string;
+  productImageUrl?: string;
+  bankId: string;
+  cardType?: string;
+  cardVariant?: string;
+  originalPrice: number;
+  bankDiscount: number;
+  notes?: string;
+}
+
 export interface DiscountRequest {
   id: string;
-  customerId: string;
+  customerId?: string;
   customerName: string;
   platform: string;
   productName: string;
-  productUrl: string;
-  productImage?: string;
-  bankName: string;
-  cardType: string;
+  productUrl?: string;
+  productImageUrl?: string;
+  bankId?: string;
+  bankName?: string;
+  bankCode?: string;
+  cardType?: string;
   cardVariant?: string;
   originalPrice: number;
   bankDiscount: number;
@@ -155,8 +183,15 @@ export interface DiscountRequest {
   customerNetSavings: number;
   status: TransactionStatus;
   notes?: string;
+  matchedCardholders?: number;
+  recipientResponse?: string;
+  matchedCardVariant?: string;
+  allocatedAt?: string;
+  expiresAt?: string;
   createdAt: string;
   updatedAt: string;
+  viewerIsCustomer?: boolean;
+  viewerIsAllocatedCardholder?: boolean;
 }
 
 export interface Notification {

@@ -12,8 +12,8 @@ DiscountBridge connects customers who want to use bank-specific credit card disc
 
 ## Current Status
 
-**Phase 1 (Foundation & Auth)** and **Phase 2 (Card Management & Discovery)** are code-complete and verified with automated H2/MockMvc integration tests (11/11 passing) and a passing frontend production build (`tsc` + `vite build`).  
-**Live PostgreSQL runtime has not been tested yet** because `.env` / PostgreSQL credentials have not been configured on this machine. Configure `.env` and verify Flyway `V1`–`V5` + live startup before moving to production or Phase 3 live testing.
+**Phase 1 (Foundation & Auth)**, **Phase 2 (Card Management & Discovery)**, and **Phase 3 (Requests, Smart Matching, Atomic Allocation & Notifications)** are code-complete and verified with automated H2/MockMvc integration tests (15/15 passing, including concurrent accept race testing) and a passing frontend production build (`tsc` + `vite build`).  
+**Live PostgreSQL runtime has not been tested yet** because `.env` / PostgreSQL credentials have not been configured on this machine. Configure `.env` and verify Flyway `V1`–`V7` + live startup before production deployment.
 
 See [HANDOVER.md](HANDOVER.md) for the exact current state and what to do next.  
 See [NEXT_DEVELOPER_PROMPT.md](NEXT_DEVELOPER_PROMPT.md) for a copy-paste continuation prompt for any AI coding tool.
@@ -141,7 +141,7 @@ DiscountBridge/
 ## Known Issues Before Starting
 
 1. `npm audit` reports 10 vulnerabilities (8 moderate, 1 high, 1 critical) in dependencies requiring major-version upgrades (`--force`, deferred to Phase 6 hardening). See [HANDOVER.md](HANDOVER.md) for assessment.
-2. PostgreSQL/Neon has not yet been configured; live Flyway `V1`–`V5` migration execution and PostgreSQL startup are unverified (all Phase 1 & Phase 2 endpoints are verified against H2 via `AuthIntegrationTest` and `CardIntegrationTest`).
+2. PostgreSQL/Neon has not yet been configured; live Flyway `V1`–`V7` migration execution and PostgreSQL startup are unverified (all Phase 1–3 endpoints are verified against H2 via `AuthIntegrationTest`, `CardIntegrationTest`, and `RequestAndMatchingIntegrationTest`).
 3. Google OAuth (`GoogleIdTokenVerifier` + `@react-oauth/google`) and SMTP (`EmailService`) are wired in code and fall back gracefully in dev until `GOOGLE_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` / `MAIL_*` are configured.
 
 ---
