@@ -26,6 +26,7 @@ Flyway runs automatically on backend startup when `spring.flyway.enabled=true` (
 | V2__create_token_tables.sql | 🔨 Written, not applied | `refresh_tokens`, `password_reset_tokens` |
 | V3__seed_banks.sql | 🔨 Written, not applied | `banks` table + 5 bank rows |
 | V4__create_audit_logs.sql | 🔨 Written, not applied | `audit_logs` |
+| V5__create_cards_seed_data.sql | 🔨 Written, not applied | `cards` table + 25 demo users + 25 demo cards (5 per bank, `is_demo = TRUE`) |
 
 No migrations have been applied to any database yet. They will apply automatically on first backend startup.
 

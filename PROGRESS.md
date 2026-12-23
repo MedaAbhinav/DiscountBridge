@@ -1,8 +1,8 @@
 # DiscountBridge — Development Progress
 
 **Last updated by:** Zishan Md (continuing from M. Abhinav)  
-**Date:** Phase 1 feature completion (all Phase 1 code & H2 integration tests verified; PostgreSQL/Neon live runtime pending DB credentials)  
-**Current phase:** Phase 1 — Foundation and Authentication (code complete; live PostgreSQL verification remaining)
+**Date:** Phase 2 complete (Phase 1 & Phase 2 code + H2/MockMvc tests verified; live PostgreSQL/Neon verification pending DB credentials)  
+**Current phase:** Phase 2 — Card Management and Discovery (code & H2 tests complete; live PostgreSQL verification pending)
 
 ---
 
@@ -108,9 +108,32 @@
 
 ---
 
-## Phase 2: Card Management and Discovery ❌ Not started
+## Phase 2: Card Management and Discovery ✅ (H2 verified; live PostgreSQL pending)
 
-Planned tasks documented in `.kiro/specs/discountbridge/tasks.md` (Tasks 2.1–2.3).
+### Database
+| Item | Status | Notes |
+|------|--------|-------|
+| Flyway V5 migration (`V5__create_cards_seed_data.sql`) | 🔨 | `cards` table + 25 demo users + 25 demo cards (5 per bank, masked fictional IDs `XXXX-XXXX-XXXX-1001`–`1025`, `is_demo=TRUE`). Not yet applied to live PostgreSQL. |
+
+### Backend
+| Item | Status | Notes |
+|------|--------|-------|
+| `Bank` & `Card` entities | ✅ | JPA entities matching V3 & V5 schema (`supported_platforms` mapped via Hibernate `SqlTypes.ARRAY`) |
+| `BankRepository` & `CardRepository` | ✅ | Includes `JpaSpecificationExecutor` and distinct available cardholder count query |
+| `CardService` | ✅ | CRUD, ownership checks (403), availability toggle, masked-identifier validation, filtered search with accurate platform pagination and zero PII leakage |
+| `BankController` (`GET /api/banks`) | ✅ | Public active banks list (permitted in `SecurityConfig`) |
+| `CardController` (`/api/cards/*`) | ✅ | `/my`, `POST /`, `PUT /{id}`, `DELETE /{id}`, `PATCH /{id}/availability`, `/search` |
+| `CardIntegrationTest` | ✅ | 4/4 MockMvc tests passing on H2 (auth, validation, CRUD/403/404, search filters & no-PII check) |
+
+### Frontend
+| Item | Status | Notes |
+|------|--------|-------|
+| `api/cards.ts` | ✅ | Typed Axios calls for banks, CRUD, availability toggle, and filtered search |
+| `BankCardVisual.tsx` | ✅ | Bank-themed card visual with Verified, Demo, and availability badges |
+| `CardFormModal.tsx` | ✅ | Add/Edit modal with last-4-digit masked reference helper & security reminder |
+| `DeleteConfirmDialog.tsx` | ✅ | Confirmation dialog for card removal |
+| `MyCardsPage.tsx` (`/cards`) | ✅ | List own cards, summary counts, add/edit/delete/pause-resume, empty & error states |
+| `CardSearchPage.tsx` (`/cards/search`) | ✅ | Search bar, filter sidebar (bank, platform, category, limit, availability), pagination, cardholder counts (zero PII) |
 
 ---
 
@@ -139,8 +162,8 @@ Planned tasks documented in `.kiro/specs/discountbridge/tasks.md` (Tasks 2.1–2
 | Check | Command | Result |
 |-------|---------|--------|
 | Frontend TypeScript | `npx tsc --noEmit` | ✅ 0 errors |
-| Frontend production build | `npm run build` | ✅ Succeeds in 3.64s (307.65 kB JS, 32.05 kB CSS) |
+| Frontend production build | `npm run build` | ✅ Succeeds in 6.17s (338.60 kB JS, 42.29 kB CSS) |
 | Frontend dev server | `npm run dev` | ✅ http://localhost:5173 returns HTTP 200 (verified in Phase 1 handover) |
-| Backend Java compile | `mvn test -o -Dspring.profiles.active=test` | ✅ 0 errors (23 main + 2 test files, JDK 24 / release 21) |
-| Backend unit & integration tests | `mvn test -o -Dspring.profiles.active=test` | ✅ 7/7 passed (H2 + MockMvc full auth & security flow) |
+| Backend Java compile | `mvn test -o -Dspring.profiles.active=test` | ✅ 0 errors (34 main + 3 test files, JDK 24 / release 21) |
+| Backend unit & integration tests | `mvn test -o -Dspring.profiles.active=test` | ✅ 11/11 passed (`AuthIntegrationTest` 6/6, `CardIntegrationTest` 4/4, `DiscountBridgeApplicationTests` 1/1) |
 | Backend runtime (PostgreSQL) | `mvn spring-boot:run` | ❌ Not tested — PostgreSQL/Neon not yet configured |

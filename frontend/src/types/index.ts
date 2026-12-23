@@ -82,15 +82,57 @@ export interface Card {
   userId: string;
   bankId: string;
   bankName: string;
+  bankCode?: string;
   category: string;
   variant: string;
   maskedIdentifier: string;
   supportedPlatforms: string[];
-  offerInfo: string;
-  simulatedLimit: number;
+  offerInfo?: string;
+  simulatedLimit?: number;
   isAvailable: boolean;
   isVerified: boolean;
+  isDemo?: boolean;
   createdAt: string;
+  updatedAt?: string;
+}
+
+export interface CardPayload {
+  bankId: string;
+  category: 'CREDIT' | 'DEBIT';
+  variant: string;
+  maskedIdentifier: string;
+  supportedPlatforms: string[];
+  offerInfo?: string;
+  simulatedLimit?: number | null;
+  isAvailable: boolean;
+}
+
+export interface CardSearchItem {
+  id: string;
+  bankId: string;
+  bankName: string;
+  bankCode: string;
+  category: string;
+  variant: string;
+  supportedPlatforms: string[];
+  offerInfo?: string;
+  simulatedLimit?: number;
+  isAvailable: boolean;
+  isVerified: boolean;
+  isDemo: boolean;
+  cardholderCount: number;
+}
+
+export interface CardSearchParams {
+  bank?: string;
+  variant?: string;
+  platform?: string;
+  category?: string;
+  available?: boolean;
+  minLimit?: number;
+  maxLimit?: number;
+  page?: number;
+  size?: number;
 }
 
 export interface DiscountRequest {

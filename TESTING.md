@@ -18,10 +18,10 @@
 | Test | Command | Result | Date |
 |------|---------|--------|------|
 | Frontend TypeScript compile | `npx tsc --noEmit` | ✅ 0 errors | 2026-12-23 |
-| Frontend production build | `npm run build` | ✅ 3.64s, 307.65 kB JS, 32.05 kB CSS | 2026-12-23 |
+| Frontend production build | `npm run build` | ✅ 6.17s, 338.60 kB JS, 42.29 kB CSS | 2026-12-23 |
 | Frontend dev server | `npm run dev` | ✅ HTTP 200 on http://localhost:5173 | Phase 1 |
-| Backend Java compile (JDK 24 → release 21) | `mvn test -o -Dspring.profiles.active=test` | ✅ 0 errors (23 main + 2 test) | 2026-12-23 |
-| Backend Spring context & MockMvc auth tests (H2) | `mvn test -o -Dspring.profiles.active=test` | ✅ 7/7 passed (`AuthIntegrationTest` 6/6, `DiscountBridgeApplicationTests` 1/1) | 2026-12-23 |
+| Backend Java compile (JDK 24 → release 21) | `mvn test -o -Dspring.profiles.active=test` | ✅ 0 errors (34 main + 3 test) | 2026-12-23 |
+| Backend Spring context & MockMvc tests (H2) | `mvn test -o -Dspring.profiles.active=test` | ✅ 11/11 passed (`AuthIntegrationTest` 6/6, `CardIntegrationTest` 4/4, `DiscountBridgeApplicationTests` 1/1) | 2026-12-23 |
 | npm audit | `npm audit fix` | ⚠️ 10 vulns remain (8 moderate, 1 high, 1 critical — all require major `--force` upgrades) | 2026-12-23 |
 | Backend startup (PostgreSQL) | `mvn spring-boot:run` | ❌ Not run — PostgreSQL/Neon not configured | — |
 | Frontend ↔ backend live e2e (PostgreSQL) | Manual | ❌ Not tested | — |

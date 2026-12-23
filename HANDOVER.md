@@ -22,6 +22,14 @@ The GitHub repository at https://github.com/MedaAbhinav/DiscountBridge has the i
 
 ---
 
+### Last Completed Feature (Updated 2026-12-23)
+
+- **Phase 1 (code + H2 tests):** Security route fixes, real `GoogleIdTokenVerifier` + `GoogleSignInButton`, `EmailService` (SMTP + dev log fallback), `ProfilePage` + `PUT /api/auth/profile`, `ResetPasswordPage`, Axios 401 fix, `AuthIntegrationTest` (6/6 passing).
+- **Phase 2 (code + H2 tests):** Flyway `V5__create_cards_seed_data.sql` (`cards` + 25 demo users + 25 demo cards), `Bank`/`Card` entities & repos, `CardService`, `BankController`, `CardController`, `CardIntegrationTest` (4/4 passing), `MyCardsPage`, `CardSearchPage`, `BankCardVisual`, `CardFormModal`, `DeleteConfirmDialog`.
+- **Blocker remaining:** No `.env` / PostgreSQL credentials available on this machine — live Flyway `V1`–`V5` execution against PostgreSQL/Neon is still pending.
+
+---
+
 ## Last Completed Feature
 
 Phase 1 structural implementation: full project scaffold, frontend pages (landing, auth, onboarding, dashboard), Spring Boot backend (security, auth service, auth controller, JWT, entities, repositories, Flyway migrations V1–V4).

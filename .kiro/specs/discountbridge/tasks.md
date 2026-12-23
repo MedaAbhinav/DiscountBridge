@@ -101,33 +101,33 @@
 
 ---
 
-## Phase 2: Card Management and Discovery — NOT STARTED
+## Phase 2: Card Management and Discovery — CODE COMPLETE (H2 VERIFIED; LIVE POSTGRESQL PENDING)
 
 ### Task 2.1 — Database schema
-- [ ] V5 migration: cards table (see DATABASE.md for schema)
-- [ ] V5 seed: 25 demo users (demo.hdfc1@discountbridge.internal, etc.)
-- [ ] V5 seed: 25 demo cards linked to demo users, is_demo=TRUE, 5 per bank
+- [~] V5 migration: cards table (`V5__create_cards_seed_data.sql` — written, awaiting live PostgreSQL run)
+- [~] V5 seed: 25 demo users (`demo.hdfc1@discountbridge.internal`, etc., password_hash=NULL)
+- [~] V5 seed: 25 demo cards linked to demo users, is_demo=TRUE, 5 per bank
 
 ### Task 2.2 — Card management backend
-- [ ] Bank entity (or reference from V3 migration)
-- [ ] Card entity, CardRepository
-- [ ] CardService — CRUD, availability toggle, search with filters
-- [ ] CardController:
-  - [ ] GET /api/banks
-  - [ ] GET /api/cards/my
-  - [ ] POST /api/cards
-  - [ ] PUT /api/cards/:id
-  - [ ] DELETE /api/cards/:id
-  - [ ] PATCH /api/cards/:id/availability
-  - [ ] GET /api/cards/search (bank, variant, platform, available, minLimit, maxLimit, page, size)
+- [x] Bank entity and BankRepository
+- [x] Card entity and CardRepository (`JpaSpecificationExecutor` + cardholder count query)
+- [x] CardService — CRUD, ownership checks (403), availability toggle, filtered search with zero PII
+- [x] BankController (`GET /api/banks`, public)
+- [x] CardController:
+  - [x] GET /api/cards/my
+  - [x] POST /api/cards
+  - [x] PUT /api/cards/:id
+  - [x] DELETE /api/cards/:id
+  - [x] PATCH /api/cards/:id/availability
+  - [x] GET /api/cards/search (bank, variant, platform, category, available, minLimit, maxLimit, page, size)
+- [x] CardIntegrationTest — 4/4 MockMvc tests passing on H2
 
 ### Task 2.3 — Card management frontend
-- [ ] MyCardsPage — list own cards, empty state
-- [ ] AddCardModal — form to add card
-- [ ] EditCardModal — form to edit card
-- [ ] DeleteConfirmDialog
-- [ ] CardSearchPage — search, filters, results list
-- [ ] BankCardVisual component (styled card UI with bank name and variant)
+- [x] MyCardsPage — list own cards, summary strip, empty & error states
+- [x] CardFormModal — reusable Add/Edit modal with masked last-4 helper & security reminder
+- [x] DeleteConfirmDialog — confirmation modal for removing a card
+- [x] CardSearchPage — search, filters, pagination, results list with cardholder counts (no PII)
+- [x] BankCardVisual component (bank-themed card UI with badges)
 
 ---
 

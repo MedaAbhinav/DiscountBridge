@@ -22,6 +22,13 @@
 | Endpoint | Status | Notes |
 |----------|--------|-------|
 | GET /api/health | ✅ H2/MockMvc | 200 `{ status: "UP" }` |
+| GET /api/banks | ✅ H2/MockMvc | Public list of active banks |
+| GET /api/cards/my | ✅ H2/MockMvc | Paginated list of authenticated user's cards |
+| POST /api/cards | ✅ H2/MockMvc | 201; enforces `XXXX-XXXX-XXXX-1234` masked format |
+| PUT /api/cards/:id | ✅ H2/MockMvc | 200 owner-only; 403 for non-owner |
+| DELETE /api/cards/:id | ✅ H2/MockMvc | 204 owner-only; 403 for non-owner; 404 if missing |
+| PATCH /api/cards/:id/availability | ✅ H2/MockMvc | 200 owner-only; 403 for non-owner |
+| GET /api/cards/search | ✅ H2/MockMvc | Filtered paginated search with `cardholderCount`, zero PII |
 | POST /api/auth/register | ✅ H2/MockMvc | 201 + tokens; duplicate & mismatch tested (400) |
 | POST /api/auth/login | ✅ H2/MockMvc | 200 + tokens; bad password tested (401) |
 | POST /api/auth/google | ✅ H2/MockMvc | Real `GoogleIdTokenVerifier` wired; dev stub gated by `GOOGLE_ALLOW_DEV_TOKENS` |
@@ -239,28 +246,28 @@ Marks onboarding as complete. Called after the user makes their card-owner choic
 
 ---
 
-## Phase 2 Endpoints — Planned (not implemented)
+## Phase 2 Endpoints — Implemented (H2/MockMvc verified)
 
 ### GET /api/banks
-List all active banks. Public.
+List all active banks. Public. Returns `BankDto[]` (`id`, `name`, `code`, `logoUrl`, `isActive`).
 
 ### GET /api/cards/my *(authenticated)*
-List the current user's own cards (paginated).
+List the current user's own cards (paginated, default `page=0`, `size=20`, max `50`).
 
 ### POST /api/cards *(authenticated)*
-Add a card. Body: bank_id, category, variant, masked_identifier, supported_platforms, offer_info, simulated_limit.
+Add a card. Body: `bankId`, `category` (`CREDIT` | `DEBIT`), `variant`, `maskedIdentifier` (strictly `XXXX-XXXX-XXXX-1234`), `supportedPlatforms`, `offerInfo`, `simulatedLimit`, `isAvailable`. Returns `201`.
 
 ### PUT /api/cards/:id *(authenticated)*
-Update own card.
+Update own card. Returns `403` if not owner, `404` if missing.
 
 ### DELETE /api/cards/:id *(authenticated)*
-Remove own card.
+Remove own card. Returns `204`. Returns `403` if not owner, `404` if missing.
 
 ### PATCH /api/cards/:id/availability *(authenticated)*
-Toggle `is_available` for own card.
+Toggle or set `isAvailable` for own card. Returns `403` if not owner.
 
 ### GET /api/cards/search *(authenticated)*
-Search available cards. Query params: `bank`, `variant`, `platform`, `category`, `available`, `minLimit`, `maxLimit`, `page` (default 0), `size` (default 20).
+Search available cards with zero cardholder PII (excludes `userId`, email, name, mobile, and `maskedIdentifier`). Query params: `bank`, `variant`, `platform`, `category`, `available`, `minLimit`, `maxLimit`, `page` (default 0), `size` (default 20). Returns `cardholderCount` for each bank+variant pair.
 
 ---
 

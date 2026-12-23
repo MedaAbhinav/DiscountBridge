@@ -13,6 +13,8 @@ import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 import OnboardingPage from './pages/onboarding/OnboardingPage';
 import DashboardPage from './pages/dashboard/DashboardPage';
 import ProfilePage from './pages/profile/ProfilePage';
+import MyCardsPage from './pages/cards/MyCardsPage';
+import CardSearchPage from './pages/cards/CardSearchPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 
 export default function App() {
@@ -57,12 +59,12 @@ export default function App() {
             } />
             <Route path="/cards" element={
               <ProtectedRoute>
-                <PlaceholderPage title="My Cards" description="Manage your eligible credit cards." phase="Phase 2" />
+                <MyCardsPage />
               </ProtectedRoute>
             } />
             <Route path="/cards/search" element={
               <ProtectedRoute>
-                <PlaceholderPage title="Find Cards" description="Search for available card benefits." phase="Phase 2" />
+                <CardSearchPage />
               </ProtectedRoute>
             } />
             <Route path="/requests/raise" element={
