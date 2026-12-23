@@ -4,6 +4,7 @@ import { Eye, EyeOff, Mail, Lock, User, Phone, AlertCircle, CheckCircle } from '
 import { useAuth } from '../../contexts/AuthContext';
 import AuthLayout from '../../layouts/AuthLayout';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
 import toast from 'react-hot-toast';
 
 export default function RegisterPage() {
@@ -219,10 +220,7 @@ export default function RegisterPage() {
           {loading ? <LoadingSpinner size="sm" /> : 'Create Account'}
         </button>
 
-        {/* Google placeholder */}
-        <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg text-xs text-amber-700 dark:text-amber-400">
-          <strong>Google Sign-Up:</strong> Configure <code>VITE_GOOGLE_CLIENT_ID</code> in your <code>.env</code> to enable Google OAuth.
-        </div>
+        <GoogleSignInButton label="Google Sign-Up" redirectTo="/onboarding" />
 
         <p className="text-center text-sm text-gray-500 dark:text-gray-400">
           Already have an account?{' '}

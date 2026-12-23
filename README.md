@@ -12,9 +12,8 @@ DiscountBridge connects customers who want to use bank-specific credit card disc
 
 ## Current Status
 
-**Phase 1 — Foundation and Authentication** is structurally complete.  
-The frontend builds and the dev server runs. The backend compiles cleanly.  
-**End-to-end runtime has not been tested** because PostgreSQL was not available during Phase 1 development. The next developer must connect a database and verify all authentication endpoints before moving to Phase 2.
+**Phase 1 — Foundation and Authentication** is code-complete and verified with automated H2/MockMvc integration tests (7/7 passing) and a passing frontend production build.  
+**Live PostgreSQL runtime has not been tested yet** because PostgreSQL/Neon credentials have not been configured on the dev machine. Configure `.env` and verify Flyway `V1`–`V4` + end-to-end auth flows before starting Phase 2.
 
 See [HANDOVER.md](HANDOVER.md) for the exact current state and what to do next.  
 See [NEXT_DEVELOPER_PROMPT.md](NEXT_DEVELOPER_PROMPT.md) for a copy-paste continuation prompt for any AI coding tool.
@@ -28,8 +27,8 @@ See [NEXT_DEVELOPER_PROMPT.md](NEXT_DEVELOPER_PROMPT.md) for a copy-paste contin
 | Tool | Required version |
 |------|-----------------|
 | Node.js | 18 or later |
-| Java | 21 or 22 |
-| Maven | 3.9.x (or use `mvnw.cmd` after fixing the path — see HANDOVER.md) |
+| Java | 21, 22, or 24 |
+| Maven | 3.9.x (or use the portable `mvnw` / `mvnw.cmd`) |
 | PostgreSQL | 14 or later (local or Neon) |
 
 ### 1. Clone
@@ -141,12 +140,9 @@ DiscountBridge/
 
 ## Known Issues Before Starting
 
-1. `backend/mvnw.cmd` contains a hardcoded path specific to Abhinav's machine. Fix it before use — see HANDOVER.md.
-2. `npm audit` reports 15 vulnerabilities (1 critical¹, 1 high, 13 moderate) in dev/peer dependencies. The critical issue is in `esbuild` (dev-only, does not affect production build). The high issue is in `react-router-dom` v6. See HANDOVER.md for assessment and fix options.
-3. PostgreSQL was not available during Phase 1; backend runtime is unverified.
-4. Google OAuth uses a development stub — real token verification is a TODO in `AuthService.java`.
-
-¹ The "critical" esbuild vulnerability affects only the Vite dev server, not the production build output.
+1. `npm audit` reports 10 vulnerabilities (8 moderate, 1 high, 1 critical) in dependencies requiring major-version upgrades (`--force`, deferred to Phase 6 hardening). See [HANDOVER.md](HANDOVER.md) for assessment.
+2. PostgreSQL/Neon has not yet been configured; live Flyway `V1`–`V4` migration execution and PostgreSQL startup are unverified (all auth endpoints are verified against H2 via `AuthIntegrationTest`).
+3. Google OAuth (`GoogleIdTokenVerifier` + `@react-oauth/google`) and SMTP (`EmailService`) are wired in code and fall back gracefully in dev until `GOOGLE_CLIENT_ID` / `VITE_GOOGLE_CLIENT_ID` / `MAIL_*` are configured.
 
 ---
 

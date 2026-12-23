@@ -45,17 +45,17 @@
 - [x] vite-env.d.ts — ImportMeta.env type declarations
 - [x] vercel.json — SPA rewrite rules for Vercel deployment
 - [x] Dev server confirmed running: http://localhost:5173 → HTTP 200
-- [!] npm audit: 15 vulnerabilities — see HANDOVER.md Issue 3. Run `npm audit fix` to resolve moderate issues.
+- [!] npm audit: 10 vulnerabilities remain after `npm audit fix` (all require major `--force` upgrades — deferred to Phase 6).
 
 ### Task 1.3 — Spring Boot backend initialization
-- [~] Spring Boot 3.3.6 project, pom.xml with all Phase 1 dependencies
-- [~] application.properties — all secrets via env vars, no hardcoded credentials
-- [~] application-test.properties — H2 in-memory, Flyway disabled
-- [~] SecurityConfig — JWT filter, CORS, stateless sessions, role-based routes
+- [x] Spring Boot 3.3.6 project, pom.xml with Lombok 1.18.38 + compiler annotation processor path (JDK 21–24)
+- [x] application.properties — all secrets via env vars, no hardcoded credentials
+- [x] application-test.properties — H2 in-memory, H2Dialect, Flyway disabled, dev Google stub gated
+- [x] SecurityConfig — explicit public `/api/auth/*` routes, JSON 401 entry point, JWT filter, CORS, stateless sessions
 - [~] WebSocketConfig — STOMP/SockJS configured (ready for Phase 3)
-- [~] GlobalExceptionHandler — consistent JSON error format
-- [~] HealthController — GET /api/health
-- [!] mvnw.cmd has hardcoded path for Abhinav's machine — fix with `mvn wrapper:wrapper -Dmaven=3.9.6`
+- [x] GlobalExceptionHandler — consistent JSON error format
+- [x] HealthController — GET /api/health (verified 200 UP via MockMvc)
+- [x] Portable Maven wrapper regenerated via `mvn wrapper:wrapper -Dmaven=3.9.6`
 
 ### Task 1.4 — Database schema (Phase 1 tables)
 - [~] V1: users, user_roles — written, not applied (no DB yet)
@@ -64,44 +64,40 @@
 - [~] V4: audit_logs — written, not applied
 
 ### Task 1.5 — Authentication backend
-- [~] User entity (JPA + UserDetails + Lombok)
-- [~] RefreshToken entity (hashed storage, expiry)
-- [~] PasswordResetToken entity (single-use, 1-hour expiry)
-- [~] UserRepository, RefreshTokenRepository, PasswordResetTokenRepository
-- [~] JwtTokenProvider — JJWT 0.12.5, generate/validate/extract
-- [~] JwtAuthenticationFilter — per-request Bearer extraction
-- [~] UserDetailsServiceImpl — loads by email
-- [~] AuthService — register, login, Google stub, refresh, logout, forgot/reset, onboarding
-- [~] AuthController — all /api/auth/* endpoints
-- [!] Google OAuth: dev stub only. Real `GoogleIdTokenVerifier` implementation pending. See HANDOVER.md Issue 4.
-- [!] Email sending: logs reset token to console in dev. SMTP not wired. See HANDOVER.md Issue 5.
+- [x] User entity (JPA + UserDetails + Lombok)
+- [x] RefreshToken entity (hashed storage, expiry)
+- [x] PasswordResetToken entity (single-use, 1-hour expiry)
+- [x] UserRepository, RefreshTokenRepository, PasswordResetTokenRepository
+- [x] JwtTokenProvider — JJWT 0.12.5, generate/validate/extract
+- [x] JwtAuthenticationFilter — per-request Bearer extraction
+- [x] UserDetailsServiceImpl — loads by email
+- [x] AuthService — register, login, Google (`GoogleIdTokenVerifier`, dev stub gated), refresh, logout, forgot/reset, onboarding, updateProfile
+- [x] EmailService — SMTP via `JavaMailSender` with dev log fallback
+- [x] AuthController — all `/api/auth/*` endpoints including `PUT /api/auth/profile`
+- [x] AuthIntegrationTest — 6/6 MockMvc integration tests passing on H2
 
 ### Task 1.6 — Authentication frontend pages
-- [x] LandingPage — hero, how-it-works, bank list, features, CTA, footer (renders in browser)
-- [~] LoginPage — email/password, validation, error display (not tested against backend)
-- [~] RegisterPage — full form, password strength, terms (not tested against backend)
-- [~] ForgotPasswordPage — email input + success state (not tested against backend)
-- [~] OnboardingPage — card-owner choice, skip option (not tested against backend)
-- [ ] ResetPasswordPage — MISSING: `/reset-password` route currently reuses ForgotPasswordPage. Must be created.
+- [x] LandingPage — hero, how-it-works, bank list, features, CTA, footer
+- [x] LoginPage — email/password, validation, error display, GoogleSignInButton
+- [x] RegisterPage — full form, password strength, terms, GoogleSignInButton
+- [x] ForgotPasswordPage — email input + success state
+- [x] ResetPasswordPage — dedicated token-aware page calling `authApi.resetPassword`
+- [x] OnboardingPage — card-owner choice, skip option
+- [x] ProfilePage — view status/roles & update name/mobile via `PUT /api/auth/profile`
 
 ### Task 1.7 — Basic dashboard
 - [~] DashboardPage — stats cards (empty state), quick actions, recent activity, upgrade prompt
 - [x] AppLayout — sidebar nav, mobile menu, user dropdown (renders correctly in browser)
-- [~] ProtectedRoute + PublicOnlyRoute — not tested end-to-end
+- [~] ProtectedRoute + PublicOnlyRoute — not tested end-to-end against live backend
 
-### Task 1.8 — Runtime verification (OUTSTANDING — must complete before Phase 2)
-- [ ] Fix mvnw.cmd — use portable Maven wrapper
+### Task 1.8 — Runtime verification
+- [x] Fix mvnw.cmd — portable Maven wrapper regenerated
+- [x] Run `npm audit fix` and confirm build still succeeds
+- [x] Create ResetPasswordPage.tsx with token-from-URL handling
+- [x] Automated H2/MockMvc verification (`mvn test -o -Dspring.profiles.active=test` → 7/7 passed)
 - [ ] Set up PostgreSQL (local or Neon) and configure env vars
-- [ ] Start backend — confirm Flyway runs V1–V4 and Spring starts on :8080
-- [ ] GET /api/health → 200
-- [ ] POST /api/auth/register (Postman) → 201 + tokens
-- [ ] POST /api/auth/login → 200 + tokens
-- [ ] GET /api/auth/me with Bearer token → 200 + user
-- [ ] Duplicate registration → 400
-- [ ] Frontend ↔ backend: register in UI, complete onboarding, land on dashboard
-- [ ] Run `npm audit fix` and confirm build still succeeds
-- [ ] Create ResetPasswordPage.tsx with token-from-URL handling
-- [ ] First git commit and push to https://github.com/MedaAbhinav/DiscountBridge
+- [ ] Start backend against PostgreSQL — confirm Flyway runs V1–V4 and Spring starts on :8080
+- [ ] Verify live frontend ↔ backend e2e against PostgreSQL
 
 ---
 

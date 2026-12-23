@@ -2,9 +2,9 @@ package com.discountbridge.controller;
 
 import com.discountbridge.dto.request.LoginRequest;
 import com.discountbridge.dto.request.RegisterRequest;
+import com.discountbridge.dto.request.UpdateProfileRequest;
 import com.discountbridge.dto.response.AuthResponse;
 import com.discountbridge.entity.User;
-import com.discountbridge.repository.UserRepository;
 import com.discountbridge.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -83,17 +83,16 @@ public class AuthController {
 
     @GetMapping("/me")
     public ResponseEntity<AuthResponse.UserDto> me(@AuthenticationPrincipal User user) {
-        return ResponseEntity.ok(AuthResponse.UserDto.builder()
-                .id(user.getId())
-                .email(user.getEmail())
-                .fullName(user.getFullName())
-                .mobileNumber(user.getMobileNumber())
-                .profilePicture(user.getProfilePictureUrl())
-                .emailVerified(user.isEmailVerified())
-                .onboardingCompleted(user.isOnboardingCompleted())
-                .roles(user.getRoles())
-                .createdAt(user.getCreatedAt().toString())
-                .build());
+        return ResponseEntity.ok(authService.toUserDtoPublic(user));
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<AuthResponse.UserDto> updateProfile(
+            @AuthenticationPrincipal User user,
+            @Valid @RequestBody UpdateProfileRequest request
+    ) {
+        User updated = authService.updateProfile(user.getId(), request);
+        return ResponseEntity.ok(authService.toUserDtoPublic(updated));
     }
 
     @PostMapping("/complete-onboarding")
@@ -103,16 +102,6 @@ public class AuthController {
     ) {
         boolean hasCard = Boolean.TRUE.equals(body.get("hasCard"));
         User updated = authService.completeOnboarding(user.getId(), hasCard);
-        return ResponseEntity.ok(AuthResponse.UserDto.builder()
-                .id(updated.getId())
-                .email(updated.getEmail())
-                .fullName(updated.getFullName())
-                .mobileNumber(updated.getMobileNumber())
-                .profilePicture(updated.getProfilePictureUrl())
-                .emailVerified(updated.isEmailVerified())
-                .onboardingCompleted(updated.isOnboardingCompleted())
-                .roles(updated.getRoles())
-                .createdAt(updated.getCreatedAt().toString())
-                .build());
+        return ResponseEntity.ok(authService.toUserDtoPublic(updated));
     }
 }

@@ -21,16 +21,17 @@
 
 | Endpoint | Status | Notes |
 |----------|--------|-------|
-| GET /api/health | 🔨 Written | Not runtime-tested |
-| POST /api/auth/register | 🔨 Written | Not runtime-tested |
-| POST /api/auth/login | 🔨 Written | Not runtime-tested |
-| POST /api/auth/google | 🔨 Written | Dev stub only — real Google unimplemented |
-| POST /api/auth/refresh | 🔨 Written | Not runtime-tested |
-| POST /api/auth/logout | 🔨 Written | Not runtime-tested |
-| POST /api/auth/forgot-password | 🔨 Written | Logs token to console in dev, no email |
-| POST /api/auth/reset-password | 🔨 Written | Not runtime-tested |
-| GET /api/auth/me | 🔨 Written | Not runtime-tested |
-| POST /api/auth/complete-onboarding | 🔨 Written | Not runtime-tested |
+| GET /api/health | ✅ H2/MockMvc | 200 `{ status: "UP" }` |
+| POST /api/auth/register | ✅ H2/MockMvc | 201 + tokens; duplicate & mismatch tested (400) |
+| POST /api/auth/login | ✅ H2/MockMvc | 200 + tokens; bad password tested (401) |
+| POST /api/auth/google | ✅ H2/MockMvc | Real `GoogleIdTokenVerifier` wired; dev stub gated by `GOOGLE_ALLOW_DEV_TOKENS` |
+| POST /api/auth/refresh | ✅ H2/MockMvc | 200 + accessToken; active check & revoked rejection tested |
+| POST /api/auth/logout | ✅ H2/MockMvc | 204; revokes refresh token |
+| POST /api/auth/forgot-password | ✅ H2/MockMvc | Always 200; sends SMTP via `EmailService` or logs reset link in dev |
+| POST /api/auth/reset-password | ✅ H2/MockMvc | 200; single-use enforced; revokes all refresh tokens |
+| GET /api/auth/me | ✅ H2/MockMvc | 200 authenticated; 401 unauthenticated |
+| PUT /api/auth/profile | ✅ H2/MockMvc | 200 updates `fullName` / `mobileNumber`; 401 unauthenticated |
+| POST /api/auth/complete-onboarding | ✅ H2/MockMvc | 200 sets `onboardingCompleted=true`; 401 unauthenticated |
 | All Phase 2–7 endpoints | ❌ Not written | — |
 
 ---

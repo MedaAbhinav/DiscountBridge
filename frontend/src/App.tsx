@@ -12,6 +12,7 @@ import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
 import ResetPasswordPage from './pages/auth/ResetPasswordPage';
 import OnboardingPage from './pages/onboarding/OnboardingPage';
 import DashboardPage from './pages/dashboard/DashboardPage';
+import ProfilePage from './pages/profile/ProfilePage';
 import PlaceholderPage from './pages/PlaceholderPage';
 
 export default function App() {
@@ -96,7 +97,7 @@ export default function App() {
             } />
             <Route path="/profile" element={
               <ProtectedRoute>
-                <PlaceholderPage title="Profile" description="Manage your account settings." phase="Phase 1 extended" />
+                <ProfilePage />
               </ProtectedRoute>
             } />
             <Route path="/settings" element={

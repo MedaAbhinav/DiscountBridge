@@ -2,6 +2,7 @@ package com.discountbridge.service;
 
 import com.discountbridge.dto.request.LoginRequest;
 import com.discountbridge.dto.request.RegisterRequest;
+import com.discountbridge.dto.request.UpdateProfileRequest;
 import com.discountbridge.dto.response.AuthResponse;
 import com.discountbridge.entity.PasswordResetToken;
 import com.discountbridge.entity.RefreshToken;
@@ -11,6 +12,10 @@ import com.discountbridge.repository.PasswordResetTokenRepository;
 import com.discountbridge.repository.RefreshTokenRepository;
 import com.discountbridge.repository.UserRepository;
 import com.discountbridge.security.JwtTokenProvider;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
+import com.google.api.client.http.javanet.NetHttpTransport;
+import com.google.api.client.json.gson.GsonFactory;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,11 +24,13 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.UUID;
 
 @Service
@@ -37,9 +44,19 @@ public class AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
+    private final EmailService emailService;
 
     @Value("${app.jwt.refresh-expiration-ms}")
     private long refreshExpirationMs;
+
+    @Value("${app.jwt.expiration-ms}")
+    private long jwtExpirationMs;
+
+    @Value("${app.google.client-id:}")
+    private String googleClientId;
+
+    @Value("${app.google.allow-dev-tokens:false}")
+    private boolean allowDevGoogleTokens;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -116,13 +133,18 @@ public class AuthService {
             throw new IllegalArgumentException("Refresh token expired or revoked.");
         }
 
-        String newAccessToken = jwtTokenProvider.generateTokenForEmail(stored.getUser().getEmail());
+        User user = stored.getUser();
+        if (!user.isActive()) {
+            throw new IllegalArgumentException("Account is inactive.");
+        }
+
+        String newAccessToken = jwtTokenProvider.generateTokenForEmail(user.getEmail());
         return AuthResponse.builder()
                 .tokens(AuthResponse.TokenDto.builder()
                         .accessToken(newAccessToken)
-                        .refreshToken(refreshToken) // keep same refresh token
+                        .refreshToken(refreshToken)
                         .tokenType("Bearer")
-                        .expiresIn(86400000L)
+                        .expiresIn(jwtExpirationMs)
                         .build())
                 .build();
     }
@@ -148,9 +170,7 @@ public class AuthService {
                     .expiresAt(Instant.now().plusSeconds(3600))
                     .build();
             passwordResetTokenRepository.save(resetToken);
-            // TODO: Send email with reset link containing token
-            // For dev: log the token
-            log.info("[DEV ONLY] Password reset token for {}: {}", email, token);
+            emailService.sendPasswordResetEmail(user.getEmail(), token);
         });
     }
 
@@ -184,6 +204,21 @@ public class AuthService {
         return userRepository.save(user);
     }
 
+    @Transactional
+    public User updateProfile(String userId, UpdateProfileRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        user.setFullName(request.getFullName().trim());
+        user.setMobileNumber(StringUtils.hasText(request.getMobileNumber())
+                ? request.getMobileNumber().trim()
+                : null);
+        return userRepository.save(user);
+    }
+
+    public AuthResponse.UserDto toUserDtoPublic(User user) {
+        return toUserDto(user);
+    }
+
     // ---- Private helpers ----
 
     private AuthResponse buildAuthResponse(User user) {
@@ -203,7 +238,7 @@ public class AuthService {
                         .accessToken(accessToken)
                         .refreshToken(rawRefreshToken)
                         .tokenType("Bearer")
-                        .expiresIn(86400000L)
+                        .expiresIn(jwtExpirationMs)
                         .build())
                 .build();
     }
@@ -233,24 +268,55 @@ public class AuthService {
     }
 
     private GoogleUserInfo verifyGoogleToken(String idToken) {
-        // Development mode: accept tokens prefixed with "dev:"
-        // Format: "dev:email:name:picture_url"
-        if (idToken.startsWith("dev:")) {
+        // Development/test stub: only allowed when explicitly enabled
+        if (allowDevGoogleTokens && idToken.startsWith("dev:")) {
             String[] parts = idToken.substring(4).split(":", 3);
+            if (parts.length == 0 || parts[0].isBlank()) {
+                throw new IllegalArgumentException("Invalid development Google token format.");
+            }
             return new GoogleUserInfo(
-                    parts[0],
-                    parts.length > 1 ? parts[1] : "Google User",
-                    parts.length > 2 ? parts[2] : null
+                    parts[0].toLowerCase().trim(),
+                    parts.length > 1 && !parts[1].isBlank() ? parts[1].trim() : "Google User",
+                    parts.length > 2 && !parts[2].isBlank() ? parts[2].trim() : null
             );
         }
 
-        // Production: verify with Google OAuth2 library
-        // Requires GOOGLE_CLIENT_ID to be set
-        // TODO: Implement real Google token verification
-        // com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier
-        throw new IllegalArgumentException(
-                "Google OAuth is not configured. Set GOOGLE_CLIENT_ID in environment variables."
-        );
+        if (!StringUtils.hasText(googleClientId)) {
+            throw new IllegalArgumentException(
+                    "Google OAuth is not configured. Set GOOGLE_CLIENT_ID in environment variables."
+            );
+        }
+
+        try {
+            GoogleIdTokenVerifier verifier = new GoogleIdTokenVerifier.Builder(
+                    new NetHttpTransport(), GsonFactory.getDefaultInstance())
+                    .setAudience(Collections.singletonList(googleClientId))
+                    .build();
+
+            GoogleIdToken verifiedToken = verifier.verify(idToken);
+            if (verifiedToken == null) {
+                throw new IllegalArgumentException("Invalid Google ID token.");
+            }
+
+            GoogleIdToken.Payload payload = verifiedToken.getPayload();
+            String email = payload.getEmail();
+            if (!StringUtils.hasText(email) || Boolean.FALSE.equals(payload.getEmailVerified())) {
+                throw new IllegalArgumentException("Google account email is not verified.");
+            }
+
+            String name = (String) payload.get("name");
+            String picture = (String) payload.get("picture");
+            return new GoogleUserInfo(
+                    email.toLowerCase().trim(),
+                    StringUtils.hasText(name) ? name : email,
+                    picture
+            );
+        } catch (IllegalArgumentException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            log.warn("Google ID token verification failed: {}", ex.getMessage());
+            throw new IllegalArgumentException("Failed to verify Google ID token.");
+        }
     }
 
     private record GoogleUserInfo(String email, String name, String picture) {}

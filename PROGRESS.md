@@ -1,8 +1,8 @@
 # DiscountBridge — Development Progress
 
 **Last updated by:** Zishan Md (continuing from M. Abhinav)  
-**Date:** Phase 1 blocker fixes (in progress — pending PostgreSQL setup)  
-**Current phase:** Phase 1 — Foundation and Authentication (portable wrapper, JDK 24 Lombok config, ResetPasswordPage, and H2 Spring context test verified; PostgreSQL runtime unverified)
+**Date:** Phase 1 feature completion (all Phase 1 code & H2 integration tests verified; PostgreSQL/Neon live runtime pending DB credentials)  
+**Current phase:** Phase 1 — Foundation and Authentication (code complete; live PostgreSQL verification remaining)
 
 ---
 
@@ -61,10 +61,12 @@
 | ProtectedRoute + PublicOnlyRoute | ✅ | Auth guard, onboarding redirect, role guard |
 | PlaceholderPage | ✅ | Stub for all Phase 2–7 routes |
 | TypeScript compile (tsc --noEmit) | ✅ | 0 errors |
-| Production build (vite build) | ✅ | Succeeds, 302.33 kB JS, 31.27 kB CSS |
+| Production build (vite build) | ✅ | Succeeds, 307.65 kB JS, 32.05 kB CSS |
 | Dev server (npm run dev) | ✅ | Previously verified at http://localhost:5173 (HTTP 200) |
 | npm audit | ⚠️ | 10 vulnerabilities (8 moderate, 1 high, 1 critical) — `npm audit fix` run; remaining require major-version upgrades (`--force`, deferred) |
-| Google Sign-In button (real) | ⚠️ | Placeholder notice shown; requires VITE_GOOGLE_CLIENT_ID |
+| Google Sign-In button (real) | ✅ | Wired with `@react-oauth/google` (`GoogleOAuthProvider` + `GoogleSignInButton`); falls back to notice when `VITE_GOOGLE_CLIENT_ID` is unset |
+| ProfilePage (`/profile`) | ✅ | View account status/roles/email verification + edit `fullName` / `mobileNumber` via `PUT /api/auth/profile` |
+| Axios 401 refresh interceptor | ✅ | Fixed bug where 401 on public auth calls (`/login`, `/register`, `/google`, `/refresh`) triggered redirect/reload |
 | ResetPasswordPage (token-aware) | ✅ | Dedicated `ResetPasswordPage.tsx` reads `?token=` and calls `authApi.resetPassword`; wired to `/reset-password` in `App.tsx` |
 
 ### Backend
@@ -75,7 +77,7 @@
 | pom.xml with all Phase 1 deps | ✅ | JJWT, Flyway, PostgreSQL, Lombok, Google API client, H2 test |
 | application.properties | ✅ | All secrets via env vars; no hardcoded credentials |
 | application-test.properties | ✅ | H2 in-memory, Flyway disabled |
-| SecurityConfig | 🔨 | JWT filter, CORS, stateless, role-based routes |
+| SecurityConfig | ✅ | Explicit public `/api/auth/*` routes (protected `/me`, `/complete-onboarding`, `/profile`), JSON 401 entry point, CORS, stateless JWT |
 | WebSocketConfig | 🔨 | STOMP/SockJS configured for Phase 3 |
 | JwtTokenProvider | 🔨 | JJWT 0.12.5 — generate, validate, extract |
 | JwtAuthenticationFilter | 🔨 | Per-request Bearer token extraction |
@@ -86,9 +88,10 @@
 | UserRepository | 🔨 | findByEmail, existsByEmail, existsByMobileNumber |
 | RefreshTokenRepository | 🔨 | findByTokenHash, revokeAllUserTokens |
 | PasswordResetTokenRepository | 🔨 | findByTokenHashAndUsedFalse |
-| AuthService | 🔨 | Register, login, Google (dev stub), refresh, logout, forgot/reset, onboarding |
-| AuthController | 🔨 | All /api/auth/* endpoints |
-| HealthController | 🔨 | GET /api/health |
+| AuthService | ✅ | Register, login, real `GoogleIdTokenVerifier` (dev stub gated by `GOOGLE_ALLOW_DEV_TOKENS`), refresh (checks active user), logout, forgot/reset via `EmailService`, onboarding, `updateProfile` |
+| EmailService | ✅ | Sends SMTP password-reset emails when `MAIL_USERNAME` is configured; logs reset link in dev otherwise |
+| AuthController | ✅ | All `/api/auth/*` endpoints including `PUT /api/auth/profile` |
+| HealthController | ✅ | GET /api/health verified via MockMvc (200 UP) |
 | GlobalExceptionHandler | 🔨 | Consistent JSON error format |
 | ResourceNotFoundException | 🔨 | |
 | UnauthorizedException | 🔨 | |
@@ -97,12 +100,10 @@
 | Flyway V3 migration | 🔨 | banks table + 5 banks seeded |
 | Flyway V4 migration | 🔨 | audit_logs |
 | mvnw.cmd / mvnw | ✅ | Regenerated portable Maven wrapper (`mvn wrapper:wrapper -Dmaven=3.9.6`) |
-| Backend startup (actual) | ❌ | Not tested — PostgreSQL not yet installed/configured on this machine |
-| POST /api/auth/register (actual) | ❌ | Not tested |
-| POST /api/auth/login (actual) | ❌ | Not tested |
-| GET /api/health (actual) | ❌ | Not tested |
-| Google OAuth (real tokens) | ⚠️ | Dev stub only — `verifyGoogleToken()` has TODO |
-| Email sending | ⚠️ | Stubs log reset token to console in dev; no SMTP wired |
+| Backend integration tests (H2) | ✅ | 7/7 passed (`AuthIntegrationTest` 6/6 + `DiscountBridgeApplicationTests` 1/1) |
+| Backend startup (PostgreSQL) | ❌ | Not tested — PostgreSQL/Neon not yet configured on this machine |
+| Google OAuth (real tokens) | ✅ | Implemented via `GoogleIdTokenVerifier`; requires `GOOGLE_CLIENT_ID` at runtime |
+| Email sending (SMTP) | ✅ | Implemented via `EmailService` (`JavaMailSender`); requires `MAIL_USERNAME`/`MAIL_PASSWORD` at runtime |
 | Rate limiting | ❌ | Not implemented — planned Phase 6 |
 
 ---
@@ -138,8 +139,8 @@ Planned tasks documented in `.kiro/specs/discountbridge/tasks.md` (Tasks 2.1–2
 | Check | Command | Result |
 |-------|---------|--------|
 | Frontend TypeScript | `npx tsc --noEmit` | ✅ 0 errors |
-| Frontend production build | `npm run build` | ✅ Succeeds in 7.94s (302.33 kB JS, 31.27 kB CSS) |
+| Frontend production build | `npm run build` | ✅ Succeeds in 3.64s (307.65 kB JS, 32.05 kB CSS) |
 | Frontend dev server | `npm run dev` | ✅ http://localhost:5173 returns HTTP 200 (verified in Phase 1 handover) |
-| Backend Java compile | `mvn test -Dspring.profiles.active=test` | ✅ 0 errors (21 main + 1 test file, JDK 24 / release 21) |
-| Backend unit tests | `mvn test -Dspring.profiles.active=test` | ✅ 1/1 passed (`DiscountBridgeApplicationTests#contextLoads` on H2) |
-| Backend runtime | `mvn spring-boot:run` | ❌ Not tested — PostgreSQL/Neon not yet configured |
+| Backend Java compile | `mvn test -o -Dspring.profiles.active=test` | ✅ 0 errors (23 main + 2 test files, JDK 24 / release 21) |
+| Backend unit & integration tests | `mvn test -o -Dspring.profiles.active=test` | ✅ 7/7 passed (H2 + MockMvc full auth & security flow) |
+| Backend runtime (PostgreSQL) | `mvn spring-boot:run` | ❌ Not tested — PostgreSQL/Neon not yet configured |

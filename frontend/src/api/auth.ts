@@ -36,4 +36,7 @@ export const authApi = {
 
   completeOnboarding: (data: { hasCard: boolean }) =>
     apiClient.post<User>('/auth/complete-onboarding', data),
+
+  updateProfile: (data: { fullName: string; mobileNumber: string }) =>
+    apiClient.put<User>('/auth/profile', data),
 };

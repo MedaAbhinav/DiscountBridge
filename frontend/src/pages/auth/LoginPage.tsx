@@ -4,6 +4,7 @@ import { Eye, EyeOff, Mail, Lock, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import AuthLayout from '../../layouts/AuthLayout';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
 import toast from 'react-hot-toast';
 
 export default function LoginPage() {
@@ -120,10 +121,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Google Sign-In placeholder — real implementation requires VITE_GOOGLE_CLIENT_ID */}
-        <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg text-xs text-amber-700 dark:text-amber-400">
-          <strong>Google Sign-In:</strong> Configure <code>VITE_GOOGLE_CLIENT_ID</code> in your <code>.env</code> to enable Google OAuth.
-        </div>
+        <GoogleSignInButton label="Google Sign-In" redirectTo={from} />
 
         <p className="text-center text-sm text-gray-500 dark:text-gray-400">
           Don't have an account?{' '}

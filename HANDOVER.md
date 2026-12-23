@@ -121,36 +121,15 @@ The backend will fail to start without a PostgreSQL database. Options:
 
 ---
 
-### Issue 4: Google OAuth uses a development stub
+### Issue 4: Google OAuth uses a development stub (FIXED)
 
-`AuthService.verifyGoogleToken()` only accepts tokens in format `dev:email:name`. Real Google ID tokens will throw an exception until the production implementation is added.
-
-**What is needed:**
-1. A Google Cloud Console project with OAuth 2.0 credentials.
-2. `GOOGLE_CLIENT_ID` set as an environment variable.
-3. The TODO in `AuthService.verifyGoogleToken()` must be replaced with:
-   ```java
-   GoogleIdTokenVerifier verifier = new GoogleIdTokenVerifier.Builder(
-       new NetHttpTransport(), new GsonFactory())
-       .setAudience(Collections.singletonList(googleClientId))
-       .build();
-   GoogleIdToken idToken = verifier.verify(tokenString);
-   GoogleIdToken.Payload payload = idToken.getPayload();
-   return new GoogleUserInfo(payload.getEmail(), (String)payload.get("name"), (String)payload.get("picture"));
-   ```
-4. `@Value("${app.google.client-id}") private String googleClientId;` must be injected into `AuthService`.
-
-The frontend Google Sign-In button also needs `VITE_GOOGLE_CLIENT_ID` and integration with `@react-oauth/google` (the package is installed but not wired to the button — it currently shows a notice instead).
+Implemented real `GoogleIdTokenVerifier` verification in `AuthService.verifyGoogleToken()` using `app.google.client-id`. The `dev:email:name` stub is now strictly disabled unless `app.google.allow-dev-tokens=true` (`GOOGLE_ALLOW_DEV_TOKENS=true`). Frontend now wraps the app in `GoogleOAuthProvider` and renders `<GoogleLogin />` via `GoogleSignInButton.tsx` on Login/Register pages when `VITE_GOOGLE_CLIENT_ID` is configured.
 
 ---
 
-### Issue 5: Email sending not implemented
+### Issue 5: Email sending not implemented (FIXED)
 
-`AuthService.forgotPassword()` logs the reset token to the console in development:
-```java
-log.info("[DEV ONLY] Password reset token for {}: {}", email, token);
-```
-No actual email is sent. This is functional for development but must be replaced with SMTP for production. The `spring-boot-starter-mail` dependency is already in `pom.xml`.
+Added `EmailService` using `JavaMailSender` (`spring-boot-starter-mail`). When `MAIL_USERNAME` and SMTP settings are configured, `forgotPassword()` sends an actual password-reset email pointing to `${FRONTEND_URL}/reset-password?token=...`. When SMTP is unconfigured, it safely falls back to logging the reset link in development.
 
 ---
 
